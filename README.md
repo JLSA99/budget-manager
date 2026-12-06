@@ -26,7 +26,9 @@ PYTHONPATH=src python -m budget_manager.cli data/sample_transactions.csv filter 
 PYTHONPATH=src python -m budget_manager.cli data/sample_transactions.csv export
 ```
 
-Exported files go into a `reports/` folder and never overwrite the original CSV.
+Exported files go into a `reports/` folder (`reports/monthly_summary.csv` and `reports/category_ranking.csv`) and never overwrite the original CSV.
+
+If the same id appears more than once, the first valid row is kept and later rows with that id are reported as invalid.
 
 ## Tests
 
@@ -59,17 +61,3 @@ The dataset contains only one currency (EUR) and a small number of categories. R
 ## Commit
 
 Commit used for assessment: `b6db2f7350c8912af28cbff758d653c54d7b8be9`
-
-## Monthly Grouping 
-
-In analysis.py I create a new column called `year_month` by taking the first 7 characters of the date (ex. “2026-09”). Then I use pandas `groupby` and currency + year_month. For each group being sum the income amounts and the expense amounts separately and calculate the balance as income minus expenses. str.slice takes a piece of the string 0 to 7 the characters this to select the entire date. 
-
-## Category Percentage 
-
-In analysis.py I first calculate the total expenses for each currency. Then for every category inside that currency, I do:  
-`percentage = 100 * category_total / currency_total`.  
-If the total expenses of a currency is zero, I return “N/A” instead of dividing by zero. The denominator is always the sum of expenses of that same currency.
-
-## Invalid Row 
-
-Every row is passed to the existing `validate_transaction` function from Practice 1. If the function raises a `ValueError`, I keep the original row and store the error message in a new column called `reason`. The valid rows go into one DataFrame and the invalid rows go into another. The original CSV file is never modified or overwritten. The important part here is the function: "for index, row in df.iterrows():"
