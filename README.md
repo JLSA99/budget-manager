@@ -17,3 +17,7 @@ pip install -r requirements.txt
 
 **One limitation**
 The dataset contains only one currency (EUR) and a small number of categories. Results cannot be generalised to multi-currency budgets or to categories that were rejected during validation (e.g. “health”).
+
+## Commit
+
+Commit used for assessment: `b6db2f7350c8912af28cbff758d653c54d7b8be9`
