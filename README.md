@@ -26,7 +26,9 @@ PYTHONPATH=src python -m budget_manager.cli data/sample_transactions.csv filter 
 PYTHONPATH=src python -m budget_manager.cli data/sample_transactions.csv export
 ```
 
-Exported files go into a `reports/` folder and never overwrite the original CSV.
+Exported files go into a `reports/` folder (`reports/monthly_summary.csv` and `reports/category_ranking.csv`) and never overwrite the original CSV.
+
+If the same id appears more than once, the first valid row is kept and later rows with that id are reported as invalid.
 
 ## Tests
 

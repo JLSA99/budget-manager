@@ -25,9 +25,12 @@ def load_and_validate_csv(path):
 
     # Load the CSV. We ask pandas to keep everything as text for now
     # so we can run our own validation rules.
-    df = pd.read_csv(path, dtype=str)
+    try:
+        df = pd.read_csv(path, dtype=str)
+    except pd.errors.EmptyDataError:
+        raise ValueError(f"{path} is empty (no transactions).")
 
-    # Handle an empty file.
+    # Handle an empty file (including a header with no rows).
     if df.empty:
         raise ValueError(f"{path} is empty (no transactions).")
 
@@ -57,15 +60,22 @@ def load_and_validate_csv(path):
     valid = pd.DataFrame(valid_rows) if valid_rows else pd.DataFrame(columns=FIELDS)
     invalid = pd.DataFrame(invalid_rows) if invalid_rows else pd.DataFrame()
 
-    # Detect duplicate IDs among the valid rows.
+    # Duplicate IDs: keep the first valid row with that id and move later
+    # ones to the invalid table. The original file is not changed.
     duplicate_messages = []
     if not valid.empty:
-        counts = valid["id"].value_counts()
-        duplicates = counts[counts > 1]
-        for id_value, count in duplicates.items():
-            duplicate_messages.append(
-                f"Duplicate ID '{id_value}' appears {count} times."
+        later = valid["id"].duplicated()
+        if later.any():
+            extras = valid[later].copy()
+            extras["reason"] = extras["id"].map(
+                lambda value: f"Duplicate ID '{value}' (first occurrence kept)"
             )
+            invalid = pd.concat([invalid, extras], ignore_index=True)
+            valid = valid[~later].reset_index(drop=True)
+            for value in extras["id"].unique():
+                duplicate_messages.append(
+                    f"Duplicate ID '{value}' (first occurrence kept)"
+                )
 
     return valid, invalid, duplicate_messages
 
